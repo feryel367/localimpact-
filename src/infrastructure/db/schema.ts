@@ -1,5 +1,4 @@
 import {
-
   customType,
   index,
   integer,
