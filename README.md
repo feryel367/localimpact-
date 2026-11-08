@@ -1,36 +1,92 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LocalImpact
 
-## Getting Started
+Plateforme de signalement et de suivi des problèmes du quotidien sur un campus : matériel défectueux, accessibilité, éclairage, propreté, informatique.
 
-First, run the development server:
+Projet réalisé avec React à travers Next.js. Les choix techniques sont justifiés dans [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Fonctionnalités
+
+- Inscription et connexion par email, ou avec Google
+- Trois rôles : utilisateur, responsable, administrateur
+- Création d’un signalement avec photo facultative
+- Recherche et filtres par catégorie, lieu et statut
+- Soutien d’un signalement, une seule fois par personne
+- Attribution à un responsable et suivi : nouveau → pris en charge → en cours → résolu
+- Historique daté et signé, commentaires
+- Tableau de bord par statut, catégorie et délai de résolution
+- **Fonctionnalité originale :** score d’impact expliqué et détection des doublons pendant la saisie
+
+## Stack
+
+Next.js 16, React 19, TypeScript, Zod, Drizzle ORM, PostgreSQL, shadcn/ui, Tailwind CSS, Lucide, Recharts, Clerk, Vitest.
+
+## Installation
+
+Prérequis : Node.js 20.19 ou plus récent, et une base PostgreSQL.
 
 ```bash
+npm install
+cp .env.example .env     # puis renseigner DATABASE_URL
+npm run db:migrate       # crée les tables
+npm run db:seed          # ajoute les comptes et données de démonstration
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+L’application est disponible sur http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Pour lancer PostgreSQL localement avec Docker, avec la valeur par défaut de `.env.example` :
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+docker run -d --name localimpact-db -p 5433:5432 \
+  -e POSTGRES_USER=localimpact -e POSTGRES_PASSWORD=localimpact -e POSTGRES_DB=localimpact \
+  postgres:17
+```
 
-## Learn More
+## Configuration
 
-To learn more about Next.js, take a look at the following resources:
+| Variable | Obligatoire | Rôle |
+| --- | --- | --- |
+| `DATABASE_URL` | Oui | Connexion à PostgreSQL |
+| `DATABASE_URL_UNPOOLED` | Avec un pooler | Connexion directe utilisée par les migrations |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Pour Google | Clé publique Clerk |
+| `CLERK_SECRET_KEY` | Pour Google | Clé secrète Clerk |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Sans les clés Clerk, le bouton Google n’apparaît pas et l’application fonctionne par email et mot de passe. Pour activer Google, créer une application sur [clerk.com](https://clerk.com) et y activer le fournisseur Google.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+`npm run build` a besoin d’une base déjà migrée, car l’accueil pré-rend le plan du campus.
 
-## Deploy on Vercel
+## Comptes de démonstration
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Mot de passe commun : `Demo2026!`
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Rôle | Email |
+| --- | --- |
+| Administrateur | `admin@localimpact.tn` |
+| Responsable | `responsable@localimpact.tn` |
+| Responsable | `karim@localimpact.tn` |
+| Utilisateur | `etudiant@localimpact.tn` |
+
+## Commandes
+
+| Commande | Rôle |
+| --- | --- |
+| `npm run dev` | Serveur de développement |
+| `npm run build` | Build de production |
+| `npm test` | Tests du domaine et des cas d’usage |
+| `npm run lint` | ESLint, dont le respect des couches |
+| `npm run typecheck` | Vérification TypeScript |
+| `npm run db:generate` | Génère une migration après un changement de schéma |
+
+## Limites connues
+
+- La connexion Google n’a pas encore été testée de bout en bout : elle nécessite de vraies clés Clerk.
+- Les emails des comptes classiques ne sont pas vérifiés. Une connexion Google sur le même email rejoint le compte existant.
+- Pas de limitation du nombre de tentatives de connexion.
+- La recherche classe au maximum 500 résultats, le score d’impact étant calculé par l’application.
+- Les photos sont limitées à 2 Mo et stockées dans PostgreSQL.
+- L’accueil public affiche le titre et le lieu des derniers signalements ouverts.
+- Pas de notifications par email.
+
+## Utilisation d’outils d’IA
+
+Conformément au sujet, l’utilisation de l’IA est déclarée : ce projet a été développé avec l’assistance de Claude Code (Anthropic), pour la conception, le code, les tests et la documentation. Les commits concernés portent la mention `Co-Authored-By`.
