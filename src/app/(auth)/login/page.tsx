@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { AuthCard } from "@/components/forms/auth-card";
 import { ActionForm } from "@/components/forms/action-form";
-import { TextField } from "@/components/forms/fields";
+import { PasswordField, TextField } from "@/components/forms/fields";
 import { logInAction } from "../actions";
 
 export const metadata: Metadata = { title: "Connexion" };
@@ -31,7 +31,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
           <NextPathField searchParams={searchParams} />
         </Suspense>
         <TextField name="email" label="Email" type="email" autoComplete="email" required />
-        <TextField name="password" label="Mot de passe" type="password" autoComplete="current-password" required />
+        <PasswordField name="password" label="Mot de passe" autoComplete="current-password" required />
       </ActionForm>
     </AuthCard>
   );
