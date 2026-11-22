@@ -211,6 +211,58 @@
   .stamp {
     animation: stamp 320ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
   }
+
+  /* Hover lift shared by cards and panels: the "printed ticket" picked up. */
+  .lift {
+    transition:
+      transform 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .lift:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: 6px 6px 0 var(--foreground);
+  }
+
+  /* Counts from 0 to --count in CSS: no JavaScript, and the server-rendered
+     page already holds the final number for screen readers. */
+  .count-up {
+    counter-reset: count var(--count);
+    animation: count-up 1200ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .count-up::after {
+    content: counter(count);
+  }
+}
+
+@property --count {
+  syntax: "<integer>";
+  initial-value: 0;
+  inherits: false;
+}
+
+@keyframes count-up {
+  from {
+    --count: 0;
+  }
+}
+
+/* Page changes and skeleton-to-content handoffs, driven by React's <ViewTransition>. */
+::view-transition-old(.page-out),
+::view-transition-old(.skeleton-out) {
+  animation: 150ms ease-out both fade-out;
+}
+
+::view-transition-new(.page-in),
+::view-transition-new(.content-in) {
+  animation: 320ms cubic-bezier(0.2, 0.8, 0.2, 1) 120ms both rise;
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
 }
 
 @keyframes rise {
@@ -291,5 +343,13 @@
   /* Without the loop, keep the final word of the cycle readable. */
   .status-cycle > span:last-child {
     opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }
