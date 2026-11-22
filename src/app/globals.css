@@ -234,6 +234,40 @@
   .count-up::after {
     content: counter(count);
   }
+
+  /* Uses `translate` so it combines with Tailwind's `rotate` utilities. */
+  .float {
+    animation: float 4s ease-in-out infinite;
+  }
+
+  .draw-stroke {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: trace 900ms cubic-bezier(0.6, 0, 0.2, 1) 500ms forwards;
+  }
+
+  .march {
+    stroke-dasharray: 6 8;
+    animation: march 1s linear infinite;
+  }
+}
+
+@keyframes float {
+  50% {
+    translate: 0 -6px;
+  }
+}
+
+@keyframes trace {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes march {
+  to {
+    stroke-dashoffset: -14;
+  }
 }
 
 @property --count {
@@ -364,6 +398,11 @@
   /* Without the loop, keep the final word of the cycle readable. */
   .status-cycle > span:last-child {
     opacity: 1;
+  }
+
+  /* Without the tracing animation, the stroke must still be visible. */
+  .draw-stroke {
+    stroke-dashoffset: 0;
   }
 }
 
