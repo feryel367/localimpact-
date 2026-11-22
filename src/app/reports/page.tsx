@@ -1,8 +1,8 @@
 import { Inbox, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
 import { PageHeading } from "@/components/layout/page-heading";
+import { PageTransition, SuspenseReveal } from "@/components/motion/transitions";
 import { ReportCard } from "@/components/reports/report-card";
 import { ReportFilters } from "@/components/reports/report-filters";
 import { Button } from "@/components/ui/button";
@@ -56,8 +56,8 @@ async function Results({ searchParams }: Pick<PageProps<"/reports">, "searchPara
         </div>
       ) : (
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {result.items.map((report) => (
-            <ReportCard key={report.id} report={report} />
+          {result.items.map((report, index) => (
+            <ReportCard key={report.id} report={report} index={index} />
           ))}
         </ul>
       )}
@@ -85,16 +85,18 @@ async function Results({ searchParams }: Pick<PageProps<"/reports">, "searchPara
 
 export default function ReportsPage({ searchParams }: PageProps<"/reports">) {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
-      <PageHeading eyebrow="Registre du campus" title="Signalements">
-        <Button size="lg" nativeButton={false} render={<Link href="/reports/new" />}>
-          <Plus aria-hidden />
-          Signaler un problème
-        </Button>
-      </PageHeading>
-      <Suspense fallback={<ListSkeleton />}>
-        <Results searchParams={searchParams} />
-      </Suspense>
-    </div>
+    <PageTransition>
+      <div className="mx-auto max-w-6xl px-4 py-10">
+        <PageHeading eyebrow="Registre du campus" title="Signalements">
+          <Button size="lg" nativeButton={false} render={<Link href="/reports/new" />}>
+            <Plus aria-hidden />
+            Signaler un problème
+          </Button>
+        </PageHeading>
+        <SuspenseReveal fallback={<ListSkeleton />}>
+          <Results searchParams={searchParams} />
+        </SuspenseReveal>
+      </div>
+    </PageTransition>
   );
 }

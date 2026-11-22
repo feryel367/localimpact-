@@ -7,7 +7,7 @@ import { formatDate } from "@/lib/labels";
 
 export function CommentThread({ reportId, comments }: { reportId: string; comments: CommentView[] }) {
   return (
-    <section aria-labelledby="comments-title">
+    <section aria-labelledby="comments-title" className="reveal [animation-delay:250ms]">
       <h2 id="comments-title" className="text-2xl font-bold">
         Commentaires
       </h2>

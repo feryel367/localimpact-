@@ -2,7 +2,8 @@ import { CheckCircle2, MapPin, UserRound } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { Suspense, ViewTransition } from "react";
+import { ViewTransition } from "react";
+import { PageTransition, SuspenseReveal } from "@/components/motion/transitions";
 import { CommentThread } from "@/components/reports/comment-thread";
 import { HistoryTimeline } from "@/components/reports/history-timeline";
 import { ManagePanel } from "@/components/reports/manage-panel";
@@ -28,7 +29,7 @@ async function ReportContent({ params }: Pick<PageProps<"/reports/[id]">, "param
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
       <div className="space-y-8">
-        <article className="ticket hard-shadow">
+        <article className="reveal ticket hard-shadow">
           <header className="ticket-tear flex items-center justify-between px-6 font-mono text-xs">
             <span className="font-medium">{formatNumber(report.number)}</span>
             <time dateTime={report.createdAt.toISOString()}>{formatDate(report.createdAt)}</time>
@@ -85,7 +86,7 @@ async function ReportContent({ params }: Pick<PageProps<"/reports/[id]">, "param
       <aside className="space-y-6">
         <ManagePanel reportId={report.id} viewer={viewer} next={nextStatus} managers={managers} permissions={permissions} />
 
-        <section aria-labelledby="impact-title" className="rounded-lg border-2 border-foreground bg-card p-5">
+        <section aria-labelledby="impact-title" className="reveal lift [animation-delay:120ms] rounded-lg border-2 border-foreground bg-card p-5">
           <h2 id="impact-title" className="flex items-baseline justify-between text-xl font-bold">
             Impact <span className="font-heading text-3xl font-extrabold">{impact.score}</span>
           </h2>
@@ -103,7 +104,7 @@ async function ReportContent({ params }: Pick<PageProps<"/reports/[id]">, "param
           )}
         </section>
 
-        <section aria-labelledby="assignee-title" className="rounded-lg border-2 border-foreground bg-card p-5">
+        <section aria-labelledby="assignee-title" className="reveal lift [animation-delay:200ms] rounded-lg border-2 border-foreground bg-card p-5">
           <h2 id="assignee-title" className="text-xl font-bold">
             Responsable
           </h2>
@@ -132,10 +133,12 @@ function DetailSkeleton() {
 
 export default function ReportPage({ params }: PageProps<"/reports/[id]">) {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
-      <Suspense fallback={<DetailSkeleton />}>
-        <ReportContent params={params} />
-      </Suspense>
-    </div>
+    <PageTransition>
+      <div className="mx-auto max-w-6xl px-4 py-10">
+        <SuspenseReveal fallback={<DetailSkeleton />}>
+          <ReportContent params={params} />
+        </SuspenseReveal>
+      </div>
+    </PageTransition>
   );
 }

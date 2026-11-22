@@ -2,13 +2,14 @@ import { HandHeart, MapPin } from "lucide-react";
 import Link from "next/link";
 import { ViewTransition } from "react";
 import type { RankedReport } from "@/application/read-models";
+import { staggerStyle } from "@/components/motion/transitions";
 import { formatNumber, PLACE_LABELS } from "@/lib/labels";
 import { ImpactMeter } from "./impact-meter";
 import { CategoryBadge, StatusBadge } from "./report-badges";
 
-export function ReportCard({ report }: { report: RankedReport }) {
+export function ReportCard({ report, index }: { report: RankedReport; index: number }) {
   return (
-    <li className="reveal-on-scroll">
+    <li className="reveal" style={staggerStyle(index)}>
       <Link href={`/reports/${report.id}`} className="block h-full rounded-lg">
         <article className="ticket flex h-full flex-col">
           <header className="ticket-tear flex items-center justify-between px-5 font-mono text-xs">
