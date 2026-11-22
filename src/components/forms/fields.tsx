@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, type ComponentProps, type ReactElement, type ReactNode } from "react";
+import { Eye, EyeOff } from "lucide-react";
+import { useId, useState, type ComponentProps, type ReactElement, type ReactNode } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
@@ -49,6 +50,34 @@ export function TextField({ name, label, hint, ...input }: Common & ComponentPro
   return (
     <Field name={name} label={label} hint={hint}>
       {(control) => <Input {...input} {...control} />}
+    </Field>
+  );
+}
+
+type PasswordFieldProps = Common & Omit<ComponentProps<typeof Input>, "type">;
+
+/** A password input whose content can be revealed, to check for typos before submitting. */
+export function PasswordField({ name, label, hint, className, ...input }: PasswordFieldProps) {
+  const [isVisible, setIsVisible] = useState(false);
+  const Icon = isVisible ? EyeOff : Eye;
+
+  return (
+    <Field name={name} label={label} hint={hint}>
+      {(control) => (
+        <div className="relative">
+          <Input {...input} {...control} type={isVisible ? "text" : "password"} className={`pr-10 ${className ?? ""}`} />
+          <button
+            type="button"
+            onClick={() => setIsVisible((visible) => !visible)}
+            aria-label={isVisible ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+            aria-pressed={isVisible}
+            aria-controls={control.id}
+            className="absolute inset-y-0 right-0 grid w-10 place-items-center rounded-r-lg text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <Icon className="size-4" aria-hidden />
+          </button>
+        </div>
+      )}
     </Field>
   );
 }
