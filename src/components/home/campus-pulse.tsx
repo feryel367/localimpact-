@@ -1,23 +1,34 @@
+import type { ReactNode } from "react";
+import { CountUp } from "@/components/motion/count-up";
 import { getCampusPulse } from "@/lib/campus-pulse";
 import { formatNumber, PLACE_LABELS } from "@/lib/labels";
 import { CampusPlan } from "./campus-plan";
+
+/** A tilted label stuck on the plan, gently floating. */
+function Sticker({ className, children }: { className: string; children: ReactNode }) {
+  return (
+    <p
+      className={`float absolute z-10 rounded-full border-2 border-foreground px-4 py-1.5 font-heading text-lg font-extrabold hard-shadow ${className}`}
+    >
+      {children}
+    </p>
+  );
+}
 
 export async function CampusPulse() {
   const { openByPlace, openCount, resolvedCount } = await getCampusPulse();
 
   return (
-    <div className="reveal ticket hard-shadow overflow-hidden p-2 before:hidden after:hidden">
-      <CampusPlan openByPlace={openByPlace} />
-      <dl className="grid grid-cols-2 gap-2 p-3 font-mono text-xs">
-        <div>
-          <dt className="text-muted-foreground">Ouverts maintenant</dt>
-          <dd className="font-heading text-3xl font-extrabold">{openCount}</dd>
-        </div>
-        <div>
-          <dt className="text-muted-foreground">Résolus</dt>
-          <dd className="font-heading text-3xl font-extrabold">{resolvedCount}</dd>
-        </div>
-      </dl>
+    <div className="reveal relative px-2 py-4 [animation-delay:150ms]">
+      <div className="ticket hard-shadow -rotate-1 overflow-hidden p-2 transition-transform duration-500 hover:rotate-0 before:hidden after:hidden">
+        <CampusPlan openByPlace={openByPlace} />
+      </div>
+      <Sticker className="-top-1 -left-2 -rotate-6 bg-volt">
+        <CountUp value={openCount} /> en attente
+      </Sticker>
+      <Sticker className="-right-2 -bottom-1 rotate-3 bg-status-resolved text-white [animation-delay:1.2s]">
+        <CountUp value={resolvedCount} /> réparés
+      </Sticker>
     </div>
   );
 }
