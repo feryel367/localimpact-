@@ -22,7 +22,7 @@ export function ManagePanel({ reportId, viewer, next, managers, permissions }: M
   const isResolving = next === "RESOLVED";
 
   return (
-    <section aria-labelledby="manage-title" className="rounded-lg border-2 border-foreground bg-volt/50 p-5">
+    <section aria-labelledby="manage-title" className="reveal [animation-delay:60ms] rounded-lg border-2 border-foreground bg-volt/50 p-5">
       <h2 id="manage-title" className="text-xl font-bold">
         Gestion du signalement
       </h2>

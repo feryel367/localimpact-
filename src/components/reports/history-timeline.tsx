@@ -1,4 +1,5 @@
 import type { HistoryEntry } from "@/application/read-models";
+import { staggerStyle } from "@/components/motion/transitions";
 import { formatDate, STATUS_LABELS } from "@/lib/labels";
 
 function describe(entry: HistoryEntry) {
@@ -10,8 +11,8 @@ function describe(entry: HistoryEntry) {
 export function HistoryTimeline({ history }: { history: HistoryEntry[] }) {
   return (
     <ol className="space-y-4 border-l-2 border-foreground pl-5">
-      {history.map((entry) => (
-        <li key={entry.id} className="relative text-sm">
+      {history.map((entry, index) => (
+        <li key={entry.id} className="reveal relative text-sm" style={staggerStyle(index, 300)}>
           <span className="absolute top-1 -left-[27px] size-3 rounded-full border-2 border-foreground bg-card" aria-hidden />
           <p>
             <strong>{entry.actorName}</strong> {describe(entry)}

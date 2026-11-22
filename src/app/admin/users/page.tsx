@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { ActionForm } from "@/components/forms/action-form";
 import { SelectField } from "@/components/forms/fields";
 import { PageHeading } from "@/components/layout/page-heading";
+import { PageTransition, staggerStyle, SuspenseReveal } from "@/components/motion/transitions";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useCases } from "@/container";
@@ -27,8 +27,8 @@ async function UsersTable() {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {users.map((user) => (
-            <TableRow key={user.id}>
+          {users.map((user, index) => (
+            <TableRow key={user.id} className="reveal" style={staggerStyle(index)}>
               <TableCell className="font-medium">{user.name}</TableCell>
               <TableCell className="font-mono text-xs">{user.email}</TableCell>
               <TableCell>
@@ -56,11 +56,13 @@ async function UsersTable() {
 
 export default function UsersPage() {
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10">
-      <PageHeading eyebrow="Administration" title="Utilisateurs" />
-      <Suspense fallback={<Skeleton className="h-96" role="status" aria-label="Chargement des utilisateurs" />}>
-        <UsersTable />
-      </Suspense>
-    </div>
+    <PageTransition>
+      <div className="mx-auto max-w-5xl px-4 py-10">
+        <PageHeading eyebrow="Administration" title="Utilisateurs" />
+        <SuspenseReveal fallback={<Skeleton className="h-96" role="status" aria-label="Chargement des utilisateurs" />}>
+          <UsersTable />
+        </SuspenseReveal>
+      </div>
+    </PageTransition>
   );
 }

@@ -2,6 +2,7 @@ import { ArrowRight, Copy, Gauge, HandHeart, Radio, Route } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { CampusPulse, CampusTicker } from "@/components/home/campus-pulse";
+import { PageTransition } from "@/components/motion/transitions";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { REPORT_STATUSES } from "@/domain/report/catalog";
@@ -28,7 +29,7 @@ const FEATURES = [
 
 export default function HomePage() {
   return (
-    <>
+    <PageTransition>
       <section className="mx-auto grid max-w-6xl gap-10 px-4 pt-12 pb-10 lg:grid-cols-[1.05fr_1fr] lg:items-center">
         <div className="reveal">
           <p className="font-mono text-xs font-medium tracking-widest text-signal-ink uppercase">
@@ -104,6 +105,6 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-    </>
+    </PageTransition>
   );
 }
