@@ -2,7 +2,7 @@
 
 Plateforme de signalement et de suivi des problèmes du quotidien sur un campus : matériel défectueux, accessibilité, éclairage, propreté, informatique.
 
-Projet réalisé avec React à travers Next.js. Les choix techniques sont justifiés dans [ARCHITECTURE.md](ARCHITECTURE.md).
+Projet réalisé avec React à travers Next.js.
 
 ## Fonctionnalités
 
