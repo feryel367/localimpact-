@@ -1,6 +1,6 @@
 import type { Notification } from "@/domain/notification/notification";
 import { ESCALATION_HOURS, type OpenStatus } from "@/domain/report/escalation";
-import { formatDuration, STATUS_LABELS } from "./labels";
+import { formatDeadline, STATUS_LABELS } from "./labels";
 
 /** A notification as it travels to the browser: dates become ISO strings. */
 export type NotificationView = Omit<Notification, "createdAt"> & { createdAt: string; unread: boolean };
@@ -30,6 +30,6 @@ export function describeNotification({ kind, actorName, status }: NotificationVi
     case "COMMENTED":
       return `${actorName} a commenté`;
     case "OVERDUE":
-      return `En retard : plus de ${formatDuration(ESCALATION_HOURS[status as OpenStatus])} en ${statusLabel}`;
+      return `En retard : plus de ${formatDeadline(ESCALATION_HOURS[status as OpenStatus])} en ${statusLabel}`;
   }
 }

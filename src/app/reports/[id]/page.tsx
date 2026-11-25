@@ -13,7 +13,7 @@ import { SupportButton } from "@/components/reports/support-button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCases } from "@/container";
 import { ESCALATION_HOURS } from "@/domain/report/escalation";
-import { formatDate, formatDuration, formatNumber, IMPACT_FACTOR_LABELS, PLACE_LABELS, STATUS_LABELS } from "@/lib/labels";
+import { formatDate, formatDeadline, formatNumber, IMPACT_FACTOR_LABELS, PLACE_LABELS, STATUS_LABELS } from "@/lib/labels";
 import { uuidSchema } from "@/lib/schemas";
 import { requireUser } from "@/lib/session";
 
@@ -56,7 +56,7 @@ async function ReportContent({ params }: Pick<PageProps<"/reports/[id]">, "param
                 <AlarmClock className="mt-0.5 size-4 shrink-0 text-status-new" aria-hidden />
                 <span>
                   <strong>En retard depuis le {formatDate(overdueSince)}.</strong> Un signalement ne devrait pas rester plus de{" "}
-                  {formatDuration(ESCALATION_HOURS[report.status])} au statut « {STATUS_LABELS[report.status]} ». Les administrateurs
+                  {formatDeadline(ESCALATION_HOURS[report.status])} au statut « {STATUS_LABELS[report.status]} ». Les administrateurs
                   et le responsable attribué en sont avertis.
                 </span>
               </p>
