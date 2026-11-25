@@ -1,4 +1,5 @@
 import { CATEGORIES, REPORT_STATUSES, type Category, type ReportStatus } from "./catalog";
+import { overdueSince } from "./escalation";
 
 const MS_PER_HOUR = 3_600_000;
 
@@ -7,6 +8,7 @@ export type StatisticsRow = {
   category: Category;
   createdAt: Date;
   resolvedAt: Date | null;
+  statusSince: Date;
 };
 
 export type Statistics = {
@@ -14,6 +16,8 @@ export type Statistics = {
   byStatus: Record<ReportStatus, number>;
   byCategory: { category: Category; count: number; averageResolutionHours: number | null }[];
   averageResolutionHours: number | null;
+  /** Open reports that stayed too long in their current status. */
+  overdue: number;
 };
 
 const average = (values: number[]) =>
@@ -24,7 +28,7 @@ const resolutionHours = (rows: StatisticsRow[]) =>
     resolvedAt ? [(resolvedAt.getTime() - createdAt.getTime()) / MS_PER_HOUR] : [],
   );
 
-export function computeStatistics(rows: StatisticsRow[]): Statistics {
+export function computeStatistics(rows: StatisticsRow[], now: Date): Statistics {
   const byStatus = Object.fromEntries(
     REPORT_STATUSES.map((status) => [status, rows.filter((row) => row.status === status).length]),
   ) as Record<ReportStatus, number>;
@@ -43,5 +47,6 @@ export function computeStatistics(rows: StatisticsRow[]): Statistics {
     byStatus,
     byCategory,
     averageResolutionHours: average(resolutionHours(rows)),
+    overdue: rows.filter((row) => overdueSince(row, now)).length,
   };
 }

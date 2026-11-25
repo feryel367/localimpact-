@@ -1,4 +1,5 @@
 import { nextStatus } from "@/domain/report/catalog";
+import { overdueSince } from "@/domain/report/escalation";
 import { computeImpact } from "@/domain/report/impact";
 import { Report } from "@/domain/report/report";
 import type { Actor } from "@/domain/user/user";
@@ -16,12 +17,14 @@ export class GetReport {
     const details = await this.reader.details(id, viewer.id);
     if (!details) return null;
 
+    const now = this.clock.now();
     const isOpen = details.status !== "RESOLVED";
     const canAssign = isOpen && viewer.role === "ADMIN";
 
     return {
       report: details,
-      impact: computeImpact(details, this.clock.now()),
+      impact: computeImpact(details, now),
+      overdueSince: overdueSince(details, now),
       nextStatus: nextStatus(details.status),
       managers: canAssign ? await this.users.managers() : [],
       permissions: {

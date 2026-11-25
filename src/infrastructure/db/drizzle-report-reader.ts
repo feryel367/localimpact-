@@ -11,7 +11,10 @@ const TICKER_SIZE = 8;
 const isOpen = ne(reports.status, "RESOLVED");
 const supportCount = db.$count(supports, eq(supports.reportId, reports.id));
 
-const supportedBy = (viewerId: string) =>
+/** The last status change, or the creation for a report never moved forward. */
+export const statusSince = sql<Date>`coalesce((select max(${reportEvents.createdAt}) from ${reportEvents} where ${reportEvents.reportId} = ${reports.id} and ${reportEvents.type} = 'STATUS_CHANGED'), ${reports.createdAt})`.mapWith(reports.createdAt);
+
+export const supportedBy = (viewerId: string) =>
   sql<boolean>`exists (select 1 from ${supports} where ${supports.reportId} = ${reports.id} and ${supports.userId} = ${viewerId})`;
 
 function toWhere({ query, category, place, status }: ReportFilters) {
@@ -40,6 +43,7 @@ export class DrizzleReportReader implements ReportReader {
         photoId: reports.photoId,
         supportCount,
         supportedByViewer: supportedBy(viewerId),
+        statusSince,
       })
       .from(reports)
       .where(toWhere(filters))
@@ -61,6 +65,7 @@ export class DrizzleReportReader implements ReportReader {
           assigneeName: assignee.name,
           supportCount,
           supportedByViewer: supportedBy(viewerId),
+          statusSince,
         })
         .from(reports)
         .innerJoin(author, eq(reports.authorId, author.id))
@@ -112,6 +117,7 @@ export class DrizzleReportReader implements ReportReader {
         category: reports.category,
         createdAt: reports.createdAt,
         resolvedAt: reports.resolvedAt,
+        statusSince,
       })
       .from(reports);
   }

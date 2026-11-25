@@ -140,8 +140,8 @@ describe("role protection", () => {
   it("keeps statistics away from regular users", async () => {
     const reader = { statisticsRows: async () => [] } as never;
 
-    expect(await rejectionCode(new GetStatistics(reader).execute(user))).toBe("FORBIDDEN");
-    expect(await new GetStatistics(reader).execute(manager)).toMatchObject({ total: 0 });
+    expect(await rejectionCode(new GetStatistics(reader, clock).execute(user))).toBe("FORBIDDEN");
+    expect(await new GetStatistics(reader, clock).execute(manager)).toMatchObject({ total: 0 });
   });
 
   it("only lets an administrator change someone else's role", async () => {

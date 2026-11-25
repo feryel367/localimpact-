@@ -1,3 +1,4 @@
+import { overdueSince } from "@/domain/report/escalation";
 import { computeImpact } from "@/domain/report/impact";
 import type { Clock, ReportReader } from "../ports";
 import type { RankedReport, ReportFilters } from "../read-models";
@@ -29,7 +30,7 @@ export class SearchReports {
     const now = this.clock.now();
     const reports = await this.reader.search(filters, viewerId);
     const ranked = reports
-      .map((report) => ({ ...report, impact: computeImpact(report, now) }))
+      .map((report) => ({ ...report, impact: computeImpact(report, now), overdueSince: overdueSince(report, now) }))
       .sort(COMPARATORS[sort]);
 
     const pageCount = Math.max(1, Math.ceil(ranked.length / PAGE_SIZE));

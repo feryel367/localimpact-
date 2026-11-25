@@ -60,27 +60,32 @@ describe("findSimilar", () => {
 
 describe("computeStatistics", () => {
   const rows: StatisticsRow[] = [
-    { status: "NEW", category: "IT", createdAt: daysAgo(1), resolvedAt: null },
-    { status: "RESOLVED", category: "IT", createdAt: daysAgo(4), resolvedAt: daysAgo(3) },
-    { status: "RESOLVED", category: "LIGHTING", createdAt: daysAgo(4), resolvedAt: daysAgo(1) },
+    { status: "NEW", category: "IT", createdAt: daysAgo(1), resolvedAt: null, statusSince: daysAgo(1) },
+    { status: "NEW", category: "OTHER", createdAt: daysAgo(3), resolvedAt: null, statusSince: daysAgo(3) },
+    { status: "RESOLVED", category: "IT", createdAt: daysAgo(4), resolvedAt: daysAgo(3), statusSince: daysAgo(3) },
+    { status: "RESOLVED", category: "LIGHTING", createdAt: daysAgo(4), resolvedAt: daysAgo(1), statusSince: daysAgo(1) },
   ];
 
   it("counts every report by status and category", () => {
-    const statistics = computeStatistics(rows);
+    const statistics = computeStatistics(rows, now);
 
-    expect(statistics.total).toBe(3);
-    expect(statistics.byStatus).toEqual({ NEW: 1, ACKNOWLEDGED: 0, IN_PROGRESS: 0, RESOLVED: 2 });
+    expect(statistics.total).toBe(4);
+    expect(statistics.byStatus).toEqual({ NEW: 2, ACKNOWLEDGED: 0, IN_PROGRESS: 0, RESOLVED: 2 });
     expect(statistics.byCategory.find(({ category }) => category === "IT")?.count).toBe(2);
   });
 
   it("averages the resolution delay over resolved reports only", () => {
-    const statistics = computeStatistics(rows);
+    const statistics = computeStatistics(rows, now);
 
     expect(statistics.averageResolutionHours).toBe(48);
     expect(statistics.byCategory.find(({ category }) => category === "IT")?.averageResolutionHours).toBe(24);
   });
 
+  it("counts the open reports past their deadline", () => {
+    expect(computeStatistics(rows, now).overdue).toBe(1);
+  });
+
   it("has no average when nothing is resolved", () => {
-    expect(computeStatistics([]).averageResolutionHours).toBeNull();
+    expect(computeStatistics([], now).averageResolutionHours).toBeNull();
   });
 });

@@ -53,7 +53,7 @@ export const useCases = {
   addComment: new AddComment(reports, clock),
 
   findSimilarReports: new FindSimilarReports(reader),
-  getStatistics: new GetStatistics(reader),
+  getStatistics: new GetStatistics(reader, clock),
   getCampusPulse: new GetCampusPulse(reader),
   getPhoto: new GetPhoto(reader),
 };
