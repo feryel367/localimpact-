@@ -5,7 +5,7 @@ import type { RankedReport } from "@/application/read-models";
 import { staggerStyle } from "@/components/motion/transitions";
 import { formatNumber, PLACE_LABELS } from "@/lib/labels";
 import { ImpactMeter } from "./impact-meter";
-import { CategoryBadge, StatusBadge } from "./report-badges";
+import { CategoryBadge, OverdueBadge, StatusBadge } from "./report-badges";
 
 export function ReportCard({ report, index }: { report: RankedReport; index: number }) {
   return (
@@ -22,6 +22,7 @@ export function ReportCard({ report, index }: { report: RankedReport; index: num
             </ViewTransition>
             <p className="line-clamp-2 text-sm text-muted-foreground">{report.description}</p>
             <div className="flex flex-wrap items-center gap-2 text-xs">
+              {report.overdueSince && <OverdueBadge since={report.overdueSince} />}
               <CategoryBadge category={report.category} />
               <span className="inline-flex items-center gap-1 text-muted-foreground">
                 <MapPin className="size-3.5" aria-hidden />

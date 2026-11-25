@@ -29,6 +29,8 @@ export const users = pgTable("users", {
   passwordHash: text("password_hash"),
   role: roleEnum().notNull().default("USER"),
   createdAt: moment("created_at").notNull().defaultNow(),
+  // Notifications are derived from history and comments: only the read marker is stored.
+  notificationsSeenAt: moment("notifications_seen_at"),
 });
 
 export const sessions = pgTable(

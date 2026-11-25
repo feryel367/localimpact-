@@ -21,9 +21,11 @@ export type ReportSummary = {
   supportCount: number;
   supportedByViewer: boolean;
   photoId: string | null;
+  /** When the report entered its current status. */
+  statusSince: Date;
 };
 
-export type RankedReport = ReportSummary & { impact: Impact };
+export type RankedReport = ReportSummary & { impact: Impact; overdueSince: Date | null };
 
 export type HistoryEntry = ReportEvent & {
   actorName: string;
@@ -44,6 +46,7 @@ export type ReportDetails = ReportState & {
   supportCount: number;
   supportedByViewer: boolean;
   photoId: string | null;
+  statusSince: Date;
   history: HistoryEntry[];
   comments: CommentView[];
 };

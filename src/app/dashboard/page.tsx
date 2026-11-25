@@ -1,4 +1,4 @@
-import { CircleCheck, CircleDot, Tickets, Timer, type LucideIcon } from "lucide-react";
+import { AlarmClock, CircleCheck, CircleDot, Tickets, Timer, type LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { BarPanel } from "@/components/dashboard/bar-panel";
@@ -83,7 +83,7 @@ async function Statistics() {
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <StatTile label="Signalements" icon={Tickets} index={0}>
           <CountUp value={statistics.total} />
         </StatTile>
@@ -106,6 +106,14 @@ async function Statistics() {
         <StatTile label="Délai moyen" icon={Timer} index={3}>
           {formatDuration(statistics.averageResolutionHours)}
         </StatTile>
+        <StatTile
+          label="En retard"
+          icon={AlarmClock}
+          index={4}
+          share={{ percent: percentOf(statistics.overdue, open), className: "bg-status-new" }}
+        >
+          <CountUp value={statistics.overdue} />
+        </StatTile>
       </div>
       <div className="grid gap-6 lg:grid-cols-3">
         <BarPanel title="Par statut" seriesLabel="Signalements" data={byStatus} delayMs={250} />
@@ -119,8 +127,8 @@ async function Statistics() {
 function DashboardSkeleton() {
   return (
     <div className="space-y-6" role="status" aria-label="Chargement des statistiques">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {Array.from({ length: 4 }, (_, index) => (
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        {Array.from({ length: 5 }, (_, index) => (
           <Skeleton key={index} className="h-32" />
         ))}
       </div>

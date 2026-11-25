@@ -1,5 +1,6 @@
 import {
   Accessibility,
+  AlarmClock,
   CircleEllipsis,
   Laptop,
   Lightbulb,
@@ -9,7 +10,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import type { Category, ReportStatus } from "@/domain/report/catalog";
-import { CATEGORY_LABELS, STATUS_LABELS } from "@/lib/labels";
+import { CATEGORY_LABELS, formatDate, STATUS_LABELS } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 
 const CATEGORY_ICONS: Record<Category, LucideIcon> = {
@@ -43,6 +44,16 @@ export function CategoryBadge({ category }: { category: Category }) {
     <Badge variant="secondary" className="gap-1 font-medium">
       <Icon aria-hidden />
       {CATEGORY_LABELS[category]}
+    </Badge>
+  );
+}
+
+/** Shown once a report has stayed past its deadline in the current status. */
+export function OverdueBadge({ since }: { since: Date }) {
+  return (
+    <Badge className="gap-1 border-2 border-foreground bg-status-new font-mono text-white" title={`En retard depuis le ${formatDate(since)}`}>
+      <AlarmClock aria-hidden />
+      En retard
     </Badge>
   );
 }

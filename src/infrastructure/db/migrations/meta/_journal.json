@@ -8,6 +8,13 @@
       "when": 1794173073551,
       "tag": "0000_mute_zarda",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795618583045,
+      "tag": "0001_notifications_seen_at",
+      "breakpoints": true
     }
   ]
 }

@@ -1,4 +1,4 @@
-import { CheckCircle2, MapPin, UserRound } from "lucide-react";
+import { AlarmClock, CheckCircle2, MapPin, UserRound } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -12,7 +12,8 @@ import { StatusLine } from "@/components/reports/status-line";
 import { SupportButton } from "@/components/reports/support-button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCases } from "@/container";
-import { formatDate, formatNumber, IMPACT_FACTOR_LABELS, PLACE_LABELS } from "@/lib/labels";
+import { ESCALATION_HOURS } from "@/domain/report/escalation";
+import { formatDate, formatDeadline, formatNumber, IMPACT_FACTOR_LABELS, PLACE_LABELS, STATUS_LABELS } from "@/lib/labels";
 import { uuidSchema } from "@/lib/schemas";
 import { requireUser } from "@/lib/session";
 
@@ -24,7 +25,7 @@ async function ReportContent({ params }: Pick<PageProps<"/reports/[id]">, "param
   const result = id.success ? await useCases.getReport.execute(id.data, viewer) : null;
   if (!result) notFound();
 
-  const { report, impact, nextStatus, managers, permissions } = result;
+  const { report, impact, overdueSince, nextStatus, managers, permissions } = result;
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
@@ -50,6 +51,16 @@ async function ReportContent({ params }: Pick<PageProps<"/reports/[id]">, "param
               </span>
             </div>
             <StatusLine status={report.status} />
+            {overdueSince && report.status !== "RESOLVED" && (
+              <p className="flex items-start gap-2 rounded-md border-2 border-foreground bg-status-new/15 p-3 text-sm">
+                <AlarmClock className="mt-0.5 size-4 shrink-0 text-status-new" aria-hidden />
+                <span>
+                  <strong>En retard depuis le {formatDate(overdueSince)}.</strong> Un signalement ne devrait pas rester plus de{" "}
+                  {formatDeadline(ESCALATION_HOURS[report.status])} au statut « {STATUS_LABELS[report.status]} ». Les administrateurs
+                  et le responsable attribué en sont avertis.
+                </span>
+              </p>
+            )}
             <p className="whitespace-pre-line">{report.description}</p>
             {report.photoId && (
               <div className="relative aspect-video overflow-hidden rounded-md border-2 border-foreground bg-secondary">

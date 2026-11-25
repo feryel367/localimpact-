@@ -14,7 +14,10 @@ Projet réalisé avec React à travers Next.js.
 - Attribution à un responsable et suivi : nouveau → pris en charge → en cours → résolu
 - Historique daté et signé, commentaires
 - Tableau de bord par statut, catégorie et délai de résolution
-- **Fonctionnalité originale :** score d’impact expliqué et détection des doublons pendant la saisie
+- **Fonctionnalités originales :**
+  - score d’impact expliqué et détection des doublons pendant la saisie ;
+  - notifications dans l’application : chacun est prévenu de ce qui le concerne (changement de statut, attribution, commentaire, résolution d’un problème soutenu, nouveau signalement pour les administrateurs) ;
+  - escalade automatique : un signalement resté plus de 48 h « nouveau », 3 jours « pris en charge » ou 7 jours « en cours » passe « en retard », est signalé sur les cartes et au tableau de bord, et les administrateurs ainsi que le responsable attribué en sont avertis.
 
 ## Stack
 
@@ -79,14 +82,15 @@ Mot de passe commun : `Demo2026!`
 
 ## Limites connues
 
-- La connexion Google n’a pas encore été testée de bout en bout : elle nécessite de vraies clés Clerk.
+- La connexion Google a été testée en local avec des clés Clerk de développement, pas encore sur l’application déployée.
 - Les emails des comptes classiques ne sont pas vérifiés. Une connexion Google sur le même email rejoint le compte existant.
 - Pas de limitation du nombre de tentatives de connexion.
 - La recherche classe au maximum 500 résultats, le score d’impact étant calculé par l’application.
 - Les photos sont limitées à 2 Mo et stockées dans PostgreSQL.
 - L’accueil public affiche le titre et le lieu des derniers signalements ouverts.
-- Pas de notifications par email.
+- Les notifications restent dans l’application, sans email : la cloche se met à jour toutes les 20 secondes, sans temps réel.
+- Les délais d’escalade sont fixés dans le code (`src/domain/report/escalation.ts`), pas configurables depuis l’interface.
 
 ## Utilisation d’outils d’IA
 
-Conformément au sujet, l’utilisation de l’IA est déclarée : ce projet a été développé avec l’assistance de Claude Code (Anthropic), pour la conception, le code, les tests et la documentation. Les commits concernés portent la mention `Co-Authored-By`.
+Conformément au sujet, l’utilisation de l’IA est déclarée : ce projet a été développé avec l’assistance de Claude Code (Anthropic), pour la conception, le code, les tests et la documentation.

@@ -3,7 +3,7 @@ import type { Place } from "@/domain/report/catalog";
 import { findSimilar } from "@/domain/report/similarity";
 import { computeStatistics } from "@/domain/report/statistics";
 import { isStaff, type Actor } from "@/domain/user/user";
-import type { ReportReader } from "../ports";
+import type { Clock, ReportReader } from "../ports";
 
 export class FindSimilarReports {
   constructor(private readonly reader: ReportReader) {}
@@ -14,13 +14,16 @@ export class FindSimilarReports {
 }
 
 export class GetStatistics {
-  constructor(private readonly reader: ReportReader) {}
+  constructor(
+    private readonly reader: ReportReader,
+    private readonly clock: Clock,
+  ) {}
 
   async execute(actor: Actor) {
     if (!isStaff(actor.role)) {
       throw new DomainError("FORBIDDEN", "Le tableau de bord est réservé aux responsables.");
     }
-    return computeStatistics(await this.reader.statisticsRows());
+    return computeStatistics(await this.reader.statisticsRows(), this.clock.now());
   }
 }
 

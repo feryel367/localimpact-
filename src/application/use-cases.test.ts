@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { Actor } from "@/domain/user/user";
 import { LogIn } from "./auth/log-in";
 import { RegisterUser } from "./auth/register-user";
+import { GetNotifications, MarkNotificationsSeen } from "./notifications/notifications";
+import type { NotificationStore } from "./ports";
 import { GetSessionUser, LogOut } from "./auth/session-queries";
 import { CreateReport } from "./reports/create-report";
 import { GetStatistics } from "./reports/report-insights";
@@ -140,8 +142,8 @@ describe("role protection", () => {
   it("keeps statistics away from regular users", async () => {
     const reader = { statisticsRows: async () => [] } as never;
 
-    expect(await rejectionCode(new GetStatistics(reader).execute(user))).toBe("FORBIDDEN");
-    expect(await new GetStatistics(reader).execute(manager)).toMatchObject({ total: 0 });
+    expect(await rejectionCode(new GetStatistics(reader, clock).execute(user))).toBe("FORBIDDEN");
+    expect(await new GetStatistics(reader, clock).execute(manager)).toMatchObject({ total: 0 });
   });
 
   it("only lets an administrator change someone else's role", async () => {
@@ -152,5 +154,55 @@ describe("role protection", () => {
 
     await change.execute({ userId: user.id, role: "MANAGER" }, admin);
     expect((await users.byId(user.id))?.role).toBe("MANAGER");
+  });
+});
+
+describe("notifications", () => {
+  const report = { id: "r1", number: 3, title: "Rampe", authorId: user.id, assigneeId: manager.id };
+  const at = (iso: string) => new Date(`2026-01-${iso}Z`);
+
+  function store(seenAt: Date | null): NotificationStore & { seen: Date | null } {
+    return {
+      seen: seenAt,
+      activity: async () => [
+        {
+          id: "e1", type: "STATUS_CHANGED", actorId: manager.id, actorName: "manager",
+          assigneeId: null, toStatus: "IN_PROGRESS", note: null, createdAt: at("31T10:00:00"),
+          report, viewerSupports: false,
+        },
+      ],
+      // Sitting as new for three days: past the 48 h deadline.
+      openReports: async () => [{ report, status: "NEW", statusSince: at("29T08:00:00") }],
+      async seenAt() {
+        return this.seen;
+      },
+      async markSeen(_userId, seenAt) {
+        this.seen = seenAt;
+      },
+    };
+  }
+
+  it("keeps what came before the last visit but no longer counts it", async () => {
+    const result = await new GetNotifications(store(at("31T12:00:00")), clock).execute(admin);
+
+    expect(result.items).toMatchObject([{ kind: "OVERDUE", unread: false }]);
+    expect(result.unreadCount).toBe(0);
+  });
+
+  it("raises an overdue report and clears it once seen", async () => {
+    const inbox = store(null);
+    const before = await new GetNotifications(inbox, clock).execute(manager);
+    await new MarkNotificationsSeen(inbox, clock).execute(manager);
+    const after = await new GetNotifications(inbox, clock).execute(manager);
+
+    expect(before.items.map(({ kind }) => kind)).toEqual(["OVERDUE"]);
+    expect(before.unreadCount).toBe(1);
+    expect(after.unreadCount).toBe(0);
+  });
+
+  it("tells the author about a change made by someone else", async () => {
+    const result = await new GetNotifications(store(null), clock).execute(user);
+
+    expect(result.items).toMatchObject([{ kind: "STATUS_CHANGED", unread: true }]);
   });
 });

@@ -1,4 +1,6 @@
+import type { Activity, ReportRef } from "@/domain/notification/notification";
 import type { Photo } from "@/domain/report/photo";
+import type { ReportStatus } from "@/domain/report/catalog";
 import type { Report, ReportEvent } from "@/domain/report/report";
 import type { StatisticsRow } from "@/domain/report/statistics";
 import type { Role, User } from "@/domain/user/user";
@@ -65,4 +67,18 @@ export interface ReportReader {
   statisticsRows(): Promise<StatisticsRow[]>;
   pulse(): Promise<CampusPulse>;
   photo(id: string): Promise<Photo | null>;
+}
+
+export type OpenReportStatus = { report: ReportRef; status: ReportStatus; statusSince: Date };
+
+/** Notifications are computed from what already happened; only the read marker is written. */
+export interface NotificationStore {
+  /**
+   * Events and comments since `since` on reports the viewer wrote, handles or supports,
+   * plus every report creation. The domain decides which of them concern the viewer.
+   */
+  activity(viewerId: string, since: Date): Promise<Activity[]>;
+  openReports(): Promise<OpenReportStatus[]>;
+  seenAt(userId: string): Promise<Date | null>;
+  markSeen(userId: string, at: Date): Promise<void>;
 }

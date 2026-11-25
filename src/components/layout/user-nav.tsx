@@ -1,9 +1,12 @@
 import { ChartColumn, LogOut, Tickets, Users } from "lucide-react";
 import Link from "next/link";
 import { logOutAction } from "@/app/(auth)/actions";
+import { NotificationBell } from "@/components/notifications/notification-bell";
 import { Button } from "@/components/ui/button";
+import { useCases } from "@/container";
 import { isStaff } from "@/domain/user/user";
 import { ROLE_LABELS } from "@/lib/labels";
+import { toInbox } from "@/lib/notification-text";
 import { getCurrentUser } from "@/lib/session";
 import { NavLink } from "./nav-link";
 
@@ -43,6 +46,7 @@ export async function UserNav() {
           </NavLink>
         )}
       </nav>
+      <NotificationBell initial={toInbox(await useCases.getNotifications.execute(user))} />
       <span className="hidden font-mono text-xs text-muted-foreground lg:inline">
         {user.name} · {ROLE_LABELS[user.role]}
       </span>

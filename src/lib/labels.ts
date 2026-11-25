@@ -53,6 +53,9 @@ export const formatDate = (date: Date) => dateFormat.format(date);
 
 export const formatNumber = (number: number) => `N° ${String(number).padStart(4, "0")}`;
 
+/** A deadline in round units: "48 h", "3 jours". */
+export const formatDeadline = (hours: number) => (hours <= 48 ? `${hours} h` : `${Math.round(hours / 24)} jours`);
+
 export function formatDuration(hours: number | null) {
   if (hours === null) return "—";
   return hours < 48 ? `${Math.round(hours)} h` : `${(hours / 24).toFixed(1).replace(".", ",")} j`;
